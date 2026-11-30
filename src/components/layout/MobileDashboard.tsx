@@ -14,7 +14,7 @@ const Item = ({ path, onClick, children,icon, title, }: { path:string, onClick:(
 import { appChecker, isActiveDevice, returnAppURL, time_ago } from "../../utils";
 import { useNavigate, Link } from "react-router-dom";
 import { App, Cloud as Cl, Device as Dev } from "waziup";
-import type { Device, Connection } from "../../utils/systemapi";
+import { ip4AddressOf, type Device, type Connection } from "../../utils/systemapi";
 import InternetIndicator from "../ui/InternetIndicator";
 interface Props{
     apConn: Connection | null | undefined
@@ -45,7 +45,7 @@ export default function MobileDashboard({onClick,activeDevices,totalDevices, apC
                     (eth0 && eth0.IP4Config)?(
                         <Item icon={<Wifi sx={{ fontSize: 20, color: 'black' }} />} path='/settings/networking' onClick={onClick} title="Ethernet Connection">
                             <Typography color={DEFAULT_COLORS.secondary_black} fontSize={13} fontWeight={300}>
-                                {`IP Address: ${(eth0 && eth0.IP4Config)?eth0.IP4Config.Addresses[0].Address:''}`}
+                                {`IP Address: ${ip4AddressOf(eth0)}`}
                             </Typography>
                             <RowContainerNormal additionStyles={{m:0}}>
                                 <Typography fontSize={14} fontWeight={300} color={DEFAULT_COLORS.secondary_black} mr={1}>Internet: </Typography>

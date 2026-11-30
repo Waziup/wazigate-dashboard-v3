@@ -14,6 +14,7 @@ import { allActiveDevices, appChecker, capitalizeFirstLetter, countActiveApp, or
 import InternetIndicator from "../components/ui/InternetIndicator";
 import { AppsContext } from "../context/apps.context";
 import { SettingsContext } from "../context/settings.context";
+import { ip4AddressOf } from "../utils/systemapi";
 
 interface ItemProps {
     title: string;
@@ -182,7 +183,7 @@ function Dashboard() {
                                 (eth0 && eth0.IP4Config) ? (
                                     <InfoCard icon={<Wifi sx={{ my:1, color: 'black' }} />} path='/settings/networking' onClick={onClick} title="Ethernet Connection" >
                                         <Typography variant="subtitle2" color='text.secondary' fontWeight={300}>
-                                            {`IP Address: ${(eth0 && eth0.IP4Config) ? eth0.IP4Config.Addresses[0].Address : ''}`}
+                                            {`IP Address: ${ip4AddressOf(eth0)}`}
                                         </Typography>
                                         <RowContainerNormal additionStyles={{ gap: 1, m: 0 }}>
                                             <Typography variant="subtitle2" color='text.secondary'>Internet: </Typography>

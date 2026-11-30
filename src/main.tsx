@@ -5,6 +5,7 @@ import './index.css';
 import * as waziup from 'waziup';
 import 'material-icons/iconfont/material-icons.css';
 import WazigateProvider from './context/index.tsx';
+import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { WaziGateApiUrl } from './constants/index.ts';
 declare global {
     interface Window {
@@ -26,9 +27,13 @@ waziup.connect({
     console.log('Connected to Wazigate API')
     ReactDOM.createRoot(document.getElementById('root')!).render(
         <React.StrictMode>
-            <WazigateProvider>
-                <App />
-            </WazigateProvider>
+            {/* Last resort for errors outside the pages (providers, layout, sidebar).
+                Page errors are caught closer, in Layout, so the sidebar stays usable. */}
+            <ErrorBoundary variant="app">
+                <WazigateProvider>
+                    <App />
+                </WazigateProvider>
+            </ErrorBoundary>
         </React.StrictMode>,
     )
 }).catch(()=>{

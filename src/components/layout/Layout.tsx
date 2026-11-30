@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation,useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import { Menu, SettingsOutlined } from '@mui/icons-material';
 import RowContainerBetween from '../shared/RowContainerBetween';
+import ErrorBoundary from '../shared/ErrorBoundary';
 
 import { useCallback, useContext, useEffect } from 'react';
 import { tokenChecker } from '../../utils/systemapi';
@@ -78,7 +79,9 @@ function Layout() {
                             <Box sx={{flex:1,minWidth:0,display:'flex',flexDirection:'column',height:'100vh'}}>
                                 {/* each page renders its own PageHeader (menu toggle + name + breadcrumbs) */}
                                 <Box sx={{flex:1,minHeight:0,overflow:'hidden'}}>
-                                    <Outlet context={[matches]} />
+                                    <ErrorBoundary resetKey={pathname}>
+                                        <Outlet context={[matches]} />
+                                    </ErrorBoundary>
                                 </Box>
                             </Box>
                         </Box>
@@ -110,7 +113,9 @@ function Layout() {
                             </Box>
                         </Box>
                         <Box sx={{height:'100%',overflowY:'auto',py:2,mt: 6}}>
-                            <Outlet context={[matches]} />
+                            <ErrorBoundary resetKey={pathname}>
+                                <Outlet context={[matches]} />
+                            </ErrorBoundary>
                         </Box>
                     </Box>
                 )

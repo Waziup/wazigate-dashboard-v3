@@ -11,7 +11,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DesktopDateTimePicker } from '@mui/x-date-pickers/DesktopDateTimePicker';
 import { useState, useEffect, useMemo, useContext } from 'react';
-import { setTime, shutdown, reboot, getBuildNr, getTimezoneAuto, getTime, getTimezones, setTimezone, getVersion, } from '../../utils/systemapi';
+import { setTime, shutdown, reboot, getBuildNr, getTimezoneAuto, getTime, getTimezones, setTimezone, getVersion, ip4AddressOf, } from '../../utils/systemapi';
 import SelectElementString from '../../components/shared/SelectElementString';
 import GridItemEl from '../../components/shared/GridItemElement';
 import InternetIndicator from '../../components/ui/InternetIndicator';
@@ -168,7 +168,7 @@ function Settings() {
     const [apConn, eth0, address, connectedWifi] = useMemo(() => {
         const apCn = networkDevices.wlan0 ? networkDevices.wlan0.AvailableConnections.find(conn => conn.connection.id === networkDevices.wlan0.ActiveConnectionId) : null
         const eth0 = networkDevices.eth0;
-        const addR = (networkDevices.wlan0 && networkDevices.wlan0.IP4Config && Array.isArray(networkDevices.wlan0.IP4Config.Addresses)) ? networkDevices.wlan0.IP4Config.Addresses[0].Address : '';
+        const addR = ip4AddressOf(networkDevices.wlan0);
         const connId = (networkDevices.wlan0 && networkDevices.wlan0.ActiveConnectionId ) ? networkDevices.wlan0.ActiveConnectionId : '';
         return [apCn, eth0, addR, connId];
     }, [networkDevices]);
@@ -319,7 +319,7 @@ function Settings() {
                             <RowContainer >
                                 <Typography color={DEFAULT_COLORS.navbar_dark} fontWeight={300}>
                                     {
-                                        address ? 'Wifi name' : (eth0 && eth0.IP4Config && eth0.IP4Config.Addresses[0].Address) ? 'Ethernet' : <CircularProgress size={10} sx={{ fontSize: 10, }} />
+                                        address ? 'Wifi name' : ip4AddressOf(eth0) ? 'Ethernet' : <CircularProgress size={10} sx={{ fontSize: 10, }} />
                                     }
                                 </Typography>
                                 <Typography textTransform={'uppercase'} color={DEFAULT_COLORS.navbar_dark} fontWeight={300}>
@@ -332,7 +332,7 @@ function Settings() {
                                 <Typography color='primary.main' fontWeight={300}>IP address</Typography>
                                 <Typography color={DEFAULT_COLORS.primary_black} >
                                     {
-                                        address ? address : (eth0 && eth0.IP4Config) ? (eth0.IP4Config.Addresses[0].Address) : (<CircularProgress size={10} sx={{ fontSize: 10 }} />)
+                                        address ? address : (eth0 && eth0.IP4Config) ? ip4AddressOf(eth0) : (<CircularProgress size={10} sx={{ fontSize: 10 }} />)
                                     }
                                 </Typography>
                             </RowContainer>
