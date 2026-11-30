@@ -301,6 +301,14 @@ export type Device = {
     ActiveConnectionUUID?: string,
 }
 
+// First IPv4 address of a device, '' if it has none. A device can have an
+// IP4Config with an empty Addresses list (e.g. eth0 without a DHCP lease or
+// cable), so Addresses[0] must not be read unchecked: one undefined access
+// during render blanks the whole dashboard.
+export function ip4AddressOf(dev?: Device | null): string {
+    return dev?.IP4Config?.Addresses?.[0]?.Address ?? '';
+}
+
 export async function getWlanDevice(): Promise<Device> {
     const token = window.sessionStorage.getItem("token");
     await tokenChecker(token)
