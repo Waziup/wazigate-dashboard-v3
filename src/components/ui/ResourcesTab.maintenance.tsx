@@ -69,6 +69,9 @@ export default function ResourcesTabMaintenance({matches}:Props) {
         return ()=>clearInterval(fetchInterval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
     },[]);
+    // Memory in MB; 0 until the first /usage response has arrived.
+    const memTotalMB = Math.round(parseInt(usageInfo.mem_usage.total) / 1024) || 0;
+    const memUsedMB = Math.min(Math.round(parseInt(usageInfo.mem_usage.used) / 1024) || 0, memTotalMB);
     return (
         <Box>
             <Stack direction={matches?'row':'column'} mt={4} justifyContent='space-evenly' spacing={0}>
@@ -83,21 +86,27 @@ export default function ResourcesTabMaintenance({matches}:Props) {
                     endColor="#bf360c"
                     currentValueText="CPU: ${value} %"
                 />
-                <ReactSpeedometer
-                    maxValue={Math.round(
-                        parseInt(usageInfo.mem_usage.total) / 1024
-                    )}
-                    value={Math.round(
-                        parseInt(usageInfo.mem_usage.used) / 1024
-                    )}
-                    // needleColor="black"
-                    startColor="#e3f2fd"
-                    height={200}
-                    segments={1000}
-                    maxSegmentLabels={4}
-                    endColor="#0d47a1"
-                    currentValueText="Memory: ${value} MB"
-                />
+                {/* The gauge reads maxValue only when it mounts; later prop changes just
+                    move the needle. It used to mount before the first response, with
+                    maxValue NaN, so the scale stayed broken. Mount it once the total
+                    is known (key remounts it should the total change). */}
+                {memTotalMB > 0 ? (
+                    <ReactSpeedometer
+                        key={memTotalMB}
+                        maxValue={memTotalMB}
+                        value={memUsedMB}
+                        // needleColor="black"
+                        startColor="#e3f2fd"
+                        height={200}
+                        segments={1000}
+                        maxSegmentLabels={4}
+                        valueFormat="d"
+                        endColor="#0d47a1"
+                        currentValueText={`Memory: \${value} of ${memTotalMB} MB`}
+                    />
+                ) : (
+                    <Box width={300} height={200} />
+                )}
                 <ReactSpeedometer
                     maxValue={100}
                     value={parseInt(usageInfo.temp)}
