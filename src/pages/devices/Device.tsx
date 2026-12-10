@@ -215,7 +215,8 @@ function DeviceSettings() {
     }
 
     const handleSwitchChange = (actuatorId: string, value: boolean | number) => {
-        window.wazigate.addActuatorValue(id as string, actuatorId, !value)
+        // Explicitly toggle between on/off instead of relying on truthiness of `!value`.
+        window.wazigate.addActuatorValue(id as string, actuatorId, value ? 0 : 1)
             .then(() => {
                 getDevice();
                 getDevicesFc();
@@ -485,7 +486,7 @@ function DeviceSettings() {
                                                         }
                                                         {
                                                             act.meta.quantity === 'Boolean' ? (
-                                                                <Android12Switch checked={act.value} onChange={() => { handleSwitchChange(act.id, act.value) }} color='info' />
+                                                                <Android12Switch checked={!!act.value} onChange={() => { handleSwitchChange(act.id, act.value) }} color='info' onClick={(e) => e.stopPropagation()} />
                                                             ) : (
                                                                 <Typography variant="h4">
                                                                     {
