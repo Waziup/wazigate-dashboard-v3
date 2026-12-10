@@ -17,6 +17,7 @@ import { nameForState, orderAccessPointsByStrength } from "../../utils";
 import { InputField } from "../Login";
 import { SettingsContext } from "../../context/settings.context";
 import { GlobalContext } from "../../context/global.context";
+import { gatewayIdFromPath } from "../../constants";
 import MuiAccordion, { AccordionProps } from '@mui/material/Accordion';
 import MuiAccordionSummary, {
   AccordionSummaryProps,
@@ -62,6 +63,9 @@ export default function SettingsNetworking() {
     const [error, setError] = useState<{ message: Error | null | string, severity: "error" | "warning" | "info" | "success" } | null>(null);
     const [selectedWifi, setSelectedWifi] = useState<AccessPoint & { password?: string } | undefined>(undefined);
     const { showDialog,wazigateId } = useContext(GlobalContext)
+    // Prefer the gateway id reported by the API, but fall back to the id in the
+    // URL (/gateway-<id>/ on the VPN) so the link is never left as "gateway-".
+    const gatewayId = wazigateId || gatewayIdFromPath();
     const { networkDevices, selectedCloud, vpnStatus, setNetWorkDevices, setSelectedCloud } = useContext(SettingsContext)
     const [rSelectedCloud,setRSelectedCloud]=useState<Cloud | null>(null)
     const scan = () => {
@@ -543,9 +547,9 @@ export default function SettingsNetworking() {
                                         </Tooltip>
                                     </RowContainerNormal>
                                     {
-                                        vpnStatus?.connected ? (
+                                        vpnStatus?.connected && gatewayId ? (
                                             <Typography>
-                                                <MuiLink href={`http://vpn.waziup.org/gateway-${wazigateId}/`} target="_blank" rel="noopener noreferrer" sx={{ textDecoration: "underline",cursor: "pointer", color: "primary.main", float: "right" }}>
+                                                <MuiLink href={`http://vpn.waziup.org/gateway-${gatewayId}/`} target="_blank" rel="noopener noreferrer" sx={{ textDecoration: "underline",cursor: "pointer", color: "primary.main", float: "right" }}>
                                                     Gateway VPN access
                                                 </MuiLink>
                                             </Typography>
