@@ -305,7 +305,9 @@ function Devices() {
                     {error?error.message as string:''}
                 </Alert>
             </Snackbar>
-            <Box sx={{ height: '100%' }}>
+            {/* flex column + minHeight:0 so the content area below the header can
+                shrink and own the vertical scroll (same pattern as Device/Sensor pages) */}
+            <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
                 <EditeCreateDeviceDialog
                     mode={mode}
                     matchesWidth={matches}
