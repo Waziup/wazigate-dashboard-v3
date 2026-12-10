@@ -27,3 +27,16 @@ export const withBasePath = (path: string) => {
   if (/^([a-z][a-z\d+.-]*:|\/\/)/i.test(path)) return path;
   return (BASE_PATH + "/" + path).replace(/\/{2,}/g, "/");
 };
+
+/**
+ * The gateway id when the dashboard is served through the Waziup VPN, e.g.
+ * https://vpn.waziup.org/gateway-b827eba987e8df8f/ -> "b827eba987e8df8f".
+ * Returns '' when the page is not served under a /gateway-<id>/ path.
+ *
+ * Used as a fallback for the VPN access link: `getID()` can fail (or return an
+ * empty body) on some deployments, which left the link as ".../gateway-".
+ */
+export const gatewayIdFromPath = (): string => {
+  const match = window.location.pathname.match(/\/gateway-([^/]+)/i);
+  return match ? match[1] : "";
+};
